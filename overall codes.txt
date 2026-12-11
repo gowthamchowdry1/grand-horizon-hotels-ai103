@@ -1,0 +1,72 @@
+py -3.12 -m venv venv
+.\venv\Scripts\Activate.ps1
+python --version
+
+az login
+az group create --name rg-ai103-hospitality-lab --location eastus2
+pip install azure-ai-projects azure-identity python-dotenv
+pip install azure-mgmt-resource
+python step1_connect.py
+python step2_retrieval.py
+python step3_agent.py
+python step4_multimodal_extraction.py
+python step5_eval_gate.py
+python step6_cleanup.py
+python step7_domain1_gaps.py
+
+az group delete --name rg-ai103-hospitality-lab --yes --no-wait
+
+# 1. Create .gitignore so .env and venv stay local
+@"
+venv/
+.env
+__pycache__/
+"@ | Out-File -Encoding utf8 .gitignore
+
+# 2. Create foundry_config.json for source-controlled project config
+@"
+{
+  "project_name": "Grand_Horizon_Hotels",
+  "model_deployment": "gpt-4.1-mini",
+  "sku": "GlobalStandard",
+  "rai_policy": "Microsoft.DefaultV2",
+  "retrieval_mode": "hybrid_semantic"
+}
+"@ | Out-File -Encoding utf8 foundry_config.json
+
+# 3. Create .github/workflows/foundry-deploy.yml
+New-Item -ItemType Directory -Force -Path .github\workflows | Out-Null
+@"
+name: Foundry Agent CI/CD Pipeline
+on:
+  push:
+    branches: [main]
+
+jobs:
+  validate-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate Foundry Config Schema & Safety Policy
+        run: |
+          python -c "import json; cfg=json.load(open('foundry_config.json', encoding='utf-8-sig')); assert cfg['rai_policy'] == 'Microsoft.DefaultV2'; print('Config & Safety Policy Validated:', cfg)"
+"@ | Out-File -Encoding utf8 .github\workflows\foundry-deploy.yml
+
+
+# 1. Initialize the local Git repository first
+git init
+
+# 2. Check status (confirm .env and venv/ are NOT listed because of .gitignore)
+git status
+
+# 3. Stage and commit your files
+git add .
+git commit -m "Add Grand Horizon Hotels AI-103 lab and CI/CD workflow"
+
+# 4. Rename branch to main and push to your GitHub repo
+git branch -M main
+git remote add origin https://github.com/<your-username>/grand-horizon-hotels-ai103.git
+git push -u origin main

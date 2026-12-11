@@ -1,0 +1,7 @@
+﻿{
+  "project_name": "Grand_Horizon_Hotels",
+  "model_deployment": "gpt-4.1-mini",
+  "sku": "GlobalStandard",
+  "rai_policy": "Microsoft.DefaultV2",
+  "retrieval_mode": "hybrid_semantic"
+}

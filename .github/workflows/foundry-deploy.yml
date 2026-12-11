@@ -1,0 +1,16 @@
+﻿name: Foundry Agent CI/CD Pipeline
+on:
+  push:
+    branches: [main]
+
+jobs:
+  validate-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate Foundry Config Schema & Safety Policy
+        run: |
+          python -c "import json; cfg=json.load(open('foundry_config.json', encoding='utf-8-sig')); assert cfg['rai_policy'] == 'Microsoft.DefaultV2'; print('Config & Safety Policy Validated:', cfg)"
